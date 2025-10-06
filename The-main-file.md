@@ -1,4 +1,4 @@
-## The purpose of this page is to give a cursory overview of the different components in the codebase and how they work together.
+The purpose of this page is to give a cursory overview of the different components in the codebase and how they work together.
 
 Everything originates in the `main6502.c` folder. This the core that brings all the different sections together. The main function initializes the global data like the cpu context and cpu registers. It also reads any command-line arguments, loads external files and initializes the vChips. 
 
