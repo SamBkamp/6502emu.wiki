@@ -7,17 +7,22 @@ a vChip has 3 functions that can be exposed to the main program: init, read and 
 
 **Important:** The addresses are **NOT** masked, that means the vChips will get the raw address sent to them. This is not ideal but it was between this and O(n) address decoding logic. If you have a better solution submit an issue or a PR with your ideas.
 
-Currently the address decode logic in bus_read/write are a mess but in the (near) future they will be decoded based on memory pages. Hang tight.
+The address decode logic works on memory pages. When a read or write function is called, the address is rounded down to the nearest page boundary (256 bytes). This page-aligned address is then used as the index to a look up table (0-255 = page 1 = index 0, 256-511 = page 2 = index 1 etc). The look up table contains a reference to the vChip instance and its respective function hooks. 
 
-Once you've written your vChip, you need to create a header file (with the same name as the c file, for stylistic reasons) and include that in main6502.c. You then need to register your chip in the chips array with its respective functions:
+Once you've written your vChip, you need to create a header file (with the same name as the c file, for stylistic reasons) and include that in main6502.c. You then need to register your chip in the chips array with its respective functions. You register your chip by instantiating a chip struct with your vChip and then adding references to your vChip in the chips array.
+
+example:
 
 ```c
-chips[n] = (chip){
-.name = "chip_name", //this is not important to the codebase, just for readability i guess
-.chip_read = your_chip_read_func,
-.chip_write = your_chip_write_func,
-.chip_init = your_chip_init_func
+chip chip_name = (chip){
+    .name = "chip_name", //this is not important to the codebase, just for readability i guess
+    .chip_read = your_chip_read_func,
+    .chip_write = your_chip_write_func,
+    .chip_init = your_chip_init_func
 };
 
+for(int i = starting_page; i <= ending_page; i+=256){
+    chips[i>>8] = &chip_name;
+}
+uint8_t *ret_val = (*chip_name.chip_init)(); //optional, not required 
 ```
-then run the init function and deal with any return value (if you need to).
